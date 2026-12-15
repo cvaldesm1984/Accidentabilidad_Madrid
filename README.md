@@ -1,4 +1,34 @@
 ![Accident Stats Madrid](https://github.com/user-attachments/assets/f8ebb4d1-9aa5-4976-921f-8cebe3338b26)
 
-# Accidentabilidad_Madrid
-Trabajo con datos sobre "Accidentes de tráfico en la Ciudad de Madrid", todos estos accidentes son recopilados y registrados por la Policía Municipal de Madrid entre el 2019 y 2024.
+# Accidentabilidad en Madrid (2019–2024)
+
+**¿A qué horas es más peligroso circular por Madrid y qué cambia cuando hay alcohol de por medio?**
+
+Análisis exploratorio (EDA) de los accidentes de tráfico registrados por la Policía Municipal de Madrid entre 2019 y 2024. Ejercicio académico del Máster en Data Science & Business Analytics (IMF Business School).
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cvaldesm1984/Accidentabilidad_Madrid/blob/main/EDA_Accidentes_Madrid.ipynb)
+
+## Qué se hace
+
+- Unificación de los seis ficheros anuales en un único conjunto de datos y limpieza: valores nulos, columnas sin uso y agrupación de categorías (tipo de vehículo, tipo de accidente).
+- Positivos en alcohol y drogas: accidentes con implicados positivos en ambas pruebas y tipo de accidente más frecuente con y sin alcohol.
+- Accidentes por tipo de vehículo y estado meteorológico.
+- Accidentes múltiples: implicados y vehículos por número de expediente.
+- Franjas horarias más peligrosas, en días laborables y en fin de semana.
+- Evolución anual, fallecidos (causas, horas y tipo de vehículo) y accidentes por distrito.
+
+## Algunos resultados
+
+- Unos **112.000 accidentes distintos** (números de expediente) en el periodo.
+- Los picos se concentran **entre las 8 y las 9 de la mañana y entre las 14 y las 19 horas**, coincidiendo con los desplazamientos al trabajo y al colegio y la vuelta a casa. Los fines de semana la distribución es más uniforme.
+- **2019 es el año con más accidentes**; la caída posterior coincide con la pandemia.
+
+## Archivos
+
+| Archivo | Contenido |
+|---|---|
+| `EDA_Accidentes_Madrid.ipynb` | Notebook con el análisis completo |
+| `20XX_Accidentalidad.csv` | Datos anuales de accidentes (2019–2024) |
+| `Ejercicio EDA_Accidentes Madrid.pdf` | Enunciado del ejercicio |
+
+**Herramientas:** Python, pandas, NumPy, Matplotlib y Seaborn.
