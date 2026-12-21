@@ -23,12 +23,17 @@ Análisis exploratorio (EDA) de los accidentes de tráfico registrados por la Po
 - Los picos se concentran **entre las 8 y las 9 de la mañana y entre las 14 y las 19 horas**, coincidiendo con los desplazamientos al trabajo y al colegio y la vuelta a casa. Los fines de semana la distribución es más uniforme.
 - **2019 es el año con más accidentes**; la caída posterior coincide con la pandemia.
 
+## Datos
+
+Los datos no se incluyen en el repositorio. Son datos abiertos del Ayuntamiento de Madrid: [Accidentes de tráfico de la ciudad de Madrid](https://datos.gob.es/es/catalogo/l01280796-accidentes-de-trafico-de-la-ciudad-de-madrid), registrados por la Policía Municipal.
+
+Para ejecutar el notebook, descarga los ficheros CSV de 2019 a 2024, guárdalos con el nombre `AAAA_Accidentalidad.csv` (por ejemplo, `2019_Accidentalidad.csv`) y pon en la variable `ruta` de la primera celda la carpeta donde están. En Google Colab, el notebook los busca en `/content/sample_data`.
+
 ## Archivos
 
 | Archivo | Contenido |
 |---|---|
 | `EDA_Accidentes_Madrid.ipynb` | Notebook con el análisis completo |
-| `20XX_Accidentalidad.csv` | Datos anuales de accidentes (2019–2024) |
-| `Ejercicio EDA_Accidentes Madrid.pdf` | Enunciado del ejercicio |
+| `Accident Stats Madrid.jpg` | Imagen de portada |
 
 **Herramientas:** Python, pandas, NumPy, Matplotlib y Seaborn.
