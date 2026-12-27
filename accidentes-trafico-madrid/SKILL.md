@@ -43,5 +43,6 @@ Si no hay conexión con datos.madrid.es, pide al usuario que descargue los CSV a
 - Son recuentos, no riesgo. Que haya más accidentes a las 18:00 no demuestra que sea la hora más peligrosa, porque también circulan más vehículos.
 - "Con alcohol" significa que alguna persona implicada dio positivo, no que el alcohol causara el accidente.
 - Los fallecidos son los de las primeras 24 horas.
+- En la tabla de vehículos, los peatones figuran con el vehículo implicado en su atropello. No digas que viajaban en él: da por separado ocupantes y peatones.
 - No compares el total de un año incompleto (marcado con `*`) con el de los demás.
 - Cita la fuente: Ayuntamiento de Madrid, Policía Municipal, datos.madrid.es.

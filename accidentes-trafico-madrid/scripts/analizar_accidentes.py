@@ -25,7 +25,7 @@ API = ("https://datos.madrid.es/api/3/action/package_show"
        "?id=300228-0-accidentes-trafico-detalle")
 PRIMER_ANIO = 2019  # antes de 2019 el fichero tiene otra estructura
 NECESARIAS = ["num_expediente", "fecha", "hora", "distrito", "tipo_accidente",
-              "tipo_vehiculo", "cod_lesividad", "positiva_alcohol", "positiva_droga"]
+              "tipo_vehiculo", "tipo_persona", "cod_lesividad", "positiva_alcohol", "positiva_droga"]
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 
 
@@ -132,6 +132,7 @@ def preparar(df):
     df["distrito"] = df["distrito"].replace({"": None, "NULL": None}).fillna("SIN DISTRITO").str.upper()
     df["tipo_accidente"] = df["tipo_accidente"].replace({"": None, "NULL": None}).fillna("Sin especificar")
     df["vehiculo"] = df["tipo_vehiculo"].map(categoria_vehiculo)
+    df["peaton"] = df["tipo_persona"].map(sin_tildes).str.startswith("peaton")
     df["alcohol"] = df["positiva_alcohol"].str.upper().eq("S")
     df["droga"] = pd.to_numeric(df["positiva_droga"], errors="coerce").eq(1)
     df["fallecido"] = pd.to_numeric(df["cod_lesividad"], errors="coerce").eq(4)
@@ -178,21 +179,23 @@ def tabla_md(df):
     return "\n".join(filas)
 
 
-def analizar(df, salida, filtro):
+def analizar(df, salida, filtro, hasta):
+    """hasta: última fecha con datos de cada año en toda la ciudad, sin filtrar por distrito."""
     salida.mkdir(parents=True, exist_ok=True)
     acc = por_accidente(df)
     horas = range(24)
 
     anual = acc.groupby("anio").agg(accidentes=("personas", "size"), personas=("personas", "sum"),
                                     con_alcohol=("alcohol", "sum"), con_drogas=("droga", "sum"),
-                                    fallecidos=("fallecidos", "sum"), hasta=("fecha", "max"))
+                                    fallecidos=("fallecidos", "sum"))
+    anual["hasta"] = hasta.reindex(anual.index)
     anual["pct_alcohol"] = anual.con_alcohol / anual.accidentes * 100
-    parciales = [int(a) for a, h in anual.hasta.items() if h.month < 12]
+    parciales = [int(a) for a, h in hasta.items() if (h.month, h.day) != (12, 31)]
 
     por_hora = acc.hora.value_counts().reindex(horas, fill_value=0)
     lab, fin = acc[acc.dia < 5], acc[acc.dia >= 5]
     # Media por día del calendario, porque hay 5 laborables por cada 2 de fin de semana.
-    dias = pd.concat([pd.Series(pd.date_range(f"{a}-01-01", h)) for a, h in anual.hasta.items()])
+    dias = pd.concat([pd.Series(pd.date_range(f"{a}-01-01", h)) for a, h in hasta.items()])
     n_lab, n_fin = (dias.dt.dayofweek < 5).sum(), (dias.dt.dayofweek >= 5).sum()
     franja = pd.DataFrame({
         "accidentes": por_hora,
@@ -213,8 +216,11 @@ def analizar(df, salida, filtro):
     distritos = distritos.sort_values("accidentes", ascending=False)
     vehiculos = pd.DataFrame({
         "accidentes": df.groupby("vehiculo").num_expediente.nunique(),
-        "personas": df.vehiculo.value_counts(),
-        "fallecidos": df.groupby("vehiculo").fallecido.sum()}).sort_values("accidentes", ascending=False)
+        "ocupantes": (~df.peaton).groupby(df.vehiculo).sum(),
+        "peatones": df.peaton.groupby(df.vehiculo).sum(),
+        "ocupantes_fallecidos": (df.fallecido & ~df.peaton).groupby(df.vehiculo).sum(),
+        "peatones_fallecidos": (df.fallecido & df.peaton).groupby(df.vehiculo).sum()})
+    vehiculos = vehiculos.sort_values("accidentes", ascending=False)
     semana = acc.dia.value_counts().reindex(range(7), fill_value=0)
     semana.index = DIAS
 
@@ -226,8 +232,11 @@ def analizar(df, salida, filtro):
     barras(et, "Accidentes por año" + (" (* año incompleto)" if parciales else ""), "Accidentes", salida / "accidentes_por_anio.png")
     barras(por_hora, "Accidentes por hora del día", "Accidentes", salida / "accidentes_por_hora.png")
     barras(franja.pct_alcohol, "Accidentes con algún positivo en alcohol, según la hora", "% de los accidentes", salida / "alcohol_por_hora.png")
+    ruta_distritos = salida / "accidentes_por_distrito.png"
     if len(distritos) > 1:
-        barras(distritos.accidentes, "Accidentes por distrito", "Accidentes", salida / "accidentes_por_distrito.png", True)
+        barras(distritos.accidentes, "Accidentes por distrito", "Accidentes", ruta_distritos, True)
+    else:
+        ruta_distritos.unlink(missing_ok=True)  # no dejar el gráfico de un análisis anterior
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.plot(franja.index, franja.laborable_por_dia, color="#2f6690", lw=2.5, label="Lunes a viernes")
     ax.plot(franja.index, franja.finde_por_dia, color="#d1495b", lw=2.5, label="Sábado y domingo")
@@ -240,7 +249,7 @@ def analizar(df, salida, filtro):
     top = por_hora.sort_values(ascending=False).head(5)
     resumen = {
         "filtro_distrito": filtro, "anios": [int(a) for a in anual.index], "anios_incompletos": parciales,
-        "datos_hasta": str(acc.fecha.max().date()), "accidentes": len(acc), "personas_implicadas": len(df),
+        "datos_hasta": str(hasta.max().date()), "accidentes": len(acc), "personas_implicadas": len(df),
         "fallecidos_24h": int(acc.fallecidos.sum()), "accidentes_con_alcohol": int(acc.alcohol.sum()),
         "pct_accidentes_con_alcohol": round(float(acc.alcohol.mean() * 100), 2),
         "accidentes_con_drogas": int(acc.droga.sum()),
@@ -253,10 +262,11 @@ def analizar(df, salida, filtro):
     a.columns = ["Año", "Accidentes", "Personas", "Con alcohol", "% con alcohol", "Fallecidos (24 h)"]
     d = distritos.reset_index().head(10); d.columns = ["Distrito", "Accidentes", "Fallecidos (24 h)", "% con alcohol"]
     t = tipos.reset_index(); t.columns = ["Tipo", "Accidentes", "% sin alcohol", "% con alcohol", "Fallecidos (24 h)"]
-    v = vehiculos.reset_index(); v.columns = ["Vehículo", "Accidentes", "Personas", "Fallecidos (24 h)"]
+    v = vehiculos.reset_index(); v.columns = [
+        "Vehículo", "Accidentes", "Ocupantes", "Peatones", "Ocupantes fallecidos (24 h)", "Peatones fallecidos (24 h)"]
     partes = [
         "# Accidentes de tráfico en Madrid" + (f": {filtro}" if filtro else ""),
-        f"Datos hasta el {acc.fecha.max():%d/%m/%Y}. **{num(len(acc))} accidentes**, {num(len(df))} personas "
+        f"Datos hasta el {hasta.max():%d/%m/%Y}. **{num(len(acc))} accidentes**, {num(len(df))} personas "
         f"implicadas, {num(acc.fallecidos.sum())} fallecidos en las primeras 24 horas. En el "
         f"{num(acc.alcohol.mean() * 100, 1)} % de los accidentes hubo algún positivo en alcohol.",
         "## Por año", tabla_md(a)]
@@ -268,7 +278,8 @@ def analizar(df, salida, filtro):
         "## Tipo de accidente",
         "Los porcentajes reparten por tipo los accidentes sin y con algún positivo en alcohol.", tabla_md(t),
         "## Distritos con más accidentes", tabla_md(d),
-        "## Vehículos", "Un accidente con varios tipos de vehículo cuenta en cada uno.", tabla_md(v),
+        "## Vehículos", "Un accidente con varios tipos de vehículo cuenta en cada uno. "
+        "El fichero asigna cada peatón al vehículo implicado en su atropello: no viajaba en él.", tabla_md(v),
         "## Notas",
         "- Un accidente es un número de expediente; el fichero original tiene una fila por persona.\n"
         "- Son recuentos, no riesgo: no hay datos de cuántos vehículos circulan a cada hora o en cada distrito.\n"
@@ -278,6 +289,9 @@ def analizar(df, salida, filtro):
 
 
 def main():
+    # Si la salida va a otro programa, Windows no usa UTF-8 y las tildes se estropean.
+    for flujo in (sys.stdout, sys.stderr):
+        flujo.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="Analiza los accidentes de tráfico de Madrid.")
     p.add_argument("--anios", default="2019-2024", help="2024, 2022,2024 o 2019-2024")
     p.add_argument("--datos", type=Path, default=Path("datos"), help="carpeta con AAAA_Accidentalidad.csv")
@@ -296,6 +310,7 @@ def main():
     if faltan:
         sys.exit("Faltan ficheros: " + ", ".join(faltan) + ". Añade --descargar para bajarlos.")
     df = preparar(pd.concat([leer_csv(r) for r in rutas], ignore_index=True))
+    hasta = df.groupby("anio").fecha.max()
     filtro = None
     if o.distrito:
         opciones = {sin_tildes(d): d for d in df.distrito.unique()}
@@ -303,7 +318,7 @@ def main():
         if not filtro:
             sys.exit(f"Distrito '{o.distrito}' no encontrado. Opciones: {', '.join(sorted(opciones.values()))}")
         df = df[df.distrito == filtro]
-    print(json.dumps(analizar(df, o.salida, filtro), ensure_ascii=False, indent=2))
+    print(json.dumps(analizar(df, o.salida, filtro, hasta), ensure_ascii=False, indent=2))
     print(f"Resultados en {o.salida}/")
 
 
