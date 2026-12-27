@@ -139,6 +139,22 @@ def preparar(df):
     return df
 
 
+def buscar_distrito(texto, distritos):
+    """Acepta el nombre completo o parte de él ("san blas"), si solo encaja con un distrito."""
+    def palabras(t):
+        return re.findall(r"\w+", sin_tildes(t))
+    buscado = palabras(texto)
+    for d in distritos:
+        if palabras(d) == buscado:
+            return d
+    encajan = sorted(d for d in distritos if d != "SIN DISTRITO" and set(buscado) <= set(palabras(d)))
+    if buscado and len(encajan) == 1:
+        return encajan[0]
+    if buscado and encajan:
+        sys.exit(f"Distrito '{texto}' ambiguo. Puede ser: {', '.join(encajan)}")
+    sys.exit(f"Distrito '{texto}' no encontrado. Opciones: {', '.join(sorted(distritos))}")
+
+
 def por_accidente(df):
     return df.groupby("num_expediente").agg(
         fecha=("fecha", "first"), anio=("anio", "first"), dia=("dia", "first"),
@@ -318,10 +334,7 @@ def main():
     hasta = df.groupby("anio").fecha.max()
     filtro = None
     if o.distrito:
-        opciones = {sin_tildes(d): d for d in df.distrito.unique()}
-        filtro = opciones.get(sin_tildes(o.distrito))
-        if not filtro:
-            sys.exit(f"Distrito '{o.distrito}' no encontrado. Opciones: {', '.join(sorted(opciones.values()))}")
+        filtro = buscar_distrito(o.distrito, df.distrito.unique())
         df = df[df.distrito == filtro]
     print(json.dumps(analizar(df, o.salida, filtro, hasta), ensure_ascii=False, indent=2))
     print(f"Resultados en {o.salida}/")

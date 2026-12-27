@@ -24,7 +24,7 @@ Descarga los CSV oficiales de datos.madrid.es, los limpia y genera tablas, gráf
 | Opción | Uso |
 |---|---|
 | `--anios` | `2024`, `2022,2024` o `2019-2024`. No admite años anteriores a 2019 porque el fichero cambia |
-| `--distrito` | Un distrito, con o sin tildes: `--distrito chamberi` |
+| `--distrito` | Un distrito, con o sin tildes: `--distrito chamberi`. Vale parte del nombre (`"san blas"`) si solo encaja con uno |
 | `--descargar` | Baja los CSV del portal. Sin ella, usa los que ya estén en `--datos` |
 | `--datos` | Carpeta de los CSV, con nombre `AAAA_Accidentalidad.csv` (por defecto `datos`) |
 | `--salida` | Carpeta de resultados (por defecto `resultados`) |
