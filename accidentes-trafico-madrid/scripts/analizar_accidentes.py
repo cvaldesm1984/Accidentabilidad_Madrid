@@ -171,6 +171,10 @@ def num(x, dec=0):
     return f"{x:,.{dec}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
+def contar(n, singular, plural):
+    return f"{num(n)} {singular if n == 1 else plural}"
+
+
 def tabla_md(df):
     filas = ["| " + " | ".join(map(str, df.columns)) + " |", "|" + "---|" * len(df.columns)]
     for r in df.itertuples(index=False):
@@ -266,15 +270,16 @@ def analizar(df, salida, filtro, hasta):
         "Vehículo", "Accidentes", "Ocupantes", "Peatones", "Ocupantes fallecidos (24 h)", "Peatones fallecidos (24 h)"]
     partes = [
         "# Accidentes de tráfico en Madrid" + (f": {filtro}" if filtro else ""),
-        f"Datos hasta el {hasta.max():%d/%m/%Y}. **{num(len(acc))} accidentes**, {num(len(df))} personas "
-        f"implicadas, {num(acc.fallecidos.sum())} fallecidos en las primeras 24 horas. En el "
+        f"Datos hasta el {hasta.max():%d/%m/%Y}. **{contar(len(acc), 'accidente', 'accidentes')}**, "
+        f"{contar(len(df), 'persona implicada', 'personas implicadas')}, "
+        f"{contar(acc.fallecidos.sum(), 'fallecido', 'fallecidos')} en las primeras 24 horas. En el "
         f"{num(acc.alcohol.mean() * 100, 1)} % de los accidentes hubo algún positivo en alcohol.",
         "## Por año", tabla_md(a)]
     if parciales:
         partes.append("\\* Año incompleto: no comparar su total con el de los demás.")
     partes += [
         "## Horas con más accidentes",
-        "\n".join(f"- {h}:00 a {h}:59: {num(n)} accidentes" for h, n in top.items()),
+        "\n".join(f"- {h}:00 a {h}:59: {contar(n, 'accidente', 'accidentes')}" for h, n in top.items()),
         "## Tipo de accidente",
         "Los porcentajes reparten por tipo los accidentes sin y con algún positivo en alcohol.", tabla_md(t),
         "## Distritos con más accidentes", tabla_md(d),
