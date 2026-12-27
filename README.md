@@ -34,11 +34,30 @@ Los datos no se incluyen en el repositorio. Son datos abiertos del Ayuntamiento 
 
 Para ejecutar el notebook, descarga los ficheros CSV de 2019 a 2024, guárdalos con el nombre `AAAA_Accidentalidad.csv` (por ejemplo, `2019_Accidentalidad.csv`) y pon en la variable `ruta` de la primera celda la carpeta donde están. En Google Colab, el notebook los busca en `/content/sample_data`.
 
+## Skill para agentes de IA
+
+La carpeta [`accidentes-trafico-madrid`](accidentes-trafico-madrid) convierte este análisis en una *skill*: unas instrucciones (`SKILL.md`) y un script de Python que un agente de IA, como Claude Code, puede usar para responder preguntas sobre los accidentes de Madrid. Descarga los datos oficiales, los limpia y genera un resumen, tablas en CSV y gráficos. Sirve para cualquier año desde 2019 y puede limitarse a un distrito.
+
+**Con un agente.** Copia la carpeta en la de skills de tu agente (en Claude Code, `~/.claude/skills/`) y pídele, por ejemplo: «¿A qué horas hubo más accidentes en Chamberí en 2024?».
+
+**Sin agente.** El script también funciona solo, con Python 3.10 o posterior:
+
+```bash
+pip install pandas matplotlib
+python accidentes-trafico-madrid/scripts/analizar_accidentes.py --descargar --anios 2019-2024
+python accidentes-trafico-madrid/scripts/analizar_accidentes.py --descargar --anios 2024 --distrito chamberi
+```
+
+Los resultados se guardan en la carpeta `resultados`; con `--salida` se elige otra.
+
+Para 2019–2024 la skill cuenta 115.640 accidentes y el notebook 115.632. La diferencia se debe a que el notebook elimina 20 filas con datos vacíos y la skill las conserva.
+
 ## Archivos
 
 | Archivo | Contenido |
 |---|---|
 | `EDA_Accidentes_Madrid.ipynb` | Notebook con el análisis completo |
+| `accidentes-trafico-madrid/` | Skill para agentes de IA: instrucciones y script |
 | `Accident Stats Madrid.jpg` | Imagen de portada |
 
 **Herramientas:** Python, pandas, NumPy, Matplotlib y Seaborn.
