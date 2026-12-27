@@ -19,9 +19,14 @@ Análisis exploratorio (EDA) de los accidentes de tráfico registrados por la Po
 
 ## Algunos resultados
 
-- Unos **112.000 accidentes distintos** (números de expediente) en el periodo.
-- Los picos se concentran **entre las 8 y las 9 de la mañana y entre las 14 y las 19 horas**, coincidiendo con los desplazamientos al trabajo y al colegio y la vuelta a casa. Los fines de semana la distribución es más uniforme.
-- **2019 es el año con más accidentes**; la caída posterior coincide con la pandemia.
+- Unos **115.600 accidentes distintos** (números de expediente) en el periodo.
+- Hay un pico **a las 9 de la mañana** y una franja alta **entre las 14 y las 20 horas**, con el máximo entre las 18 y las 19, coincidiendo con los desplazamientos al trabajo y al colegio y la vuelta a casa. Los fines de semana la distribución es más uniforme.
+- **2019 es el año con más accidentes** (21.934). En 2020 bajan a 14.171, coincidiendo con la pandemia, y en 2024 ya son 20.696.
+- Hubo **173 fallecidos** en las primeras 24 horas. El tipo de accidente con más víctimas mortales es el **atropello a persona** (74).
+
+## Cómo se cuenta
+
+El fichero original tiene una fila por persona implicada. Los accidentes por hora, año y distrito se cuentan por número de expediente único. Los apartados de tipo de vehículo, tipo de accidente y estado meteorológico cuentan personas implicadas.
 
 ## Datos
 
